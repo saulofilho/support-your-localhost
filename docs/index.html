@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>support your localhost</title>
+<meta name="description" content="Security tools you can use in the cloud, and also run 100% on your own machine. The also-local manifesto and tool catalog.">
+<meta property="og:title" content="support your localhost">
+<meta property="og:description" content="Service will be restored soon. Or run it on localhost.">
+<meta name="theme-color" content="#7a3cf0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%237a3cf0'/%3E%3Crect y='6' width='16' height='2' fill='%232fae6a'/%3E%3Crect y='8' width='16' height='2' fill='%232f6fe8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --violet: #7a3cf0; --magenta: #b04ee6; --signal: #2f6fe8; --band: #2fae6a;
+  --bruise: #1d1029; --bruise-2: #2b1a3d; --phosphor: #f3e9ff;
+  --fringe-r: #ff3b6b; --fringe-g: #5cffb0; --amber: #ffd166;
+  --muted: #b9a6d6; --line: #4a3266;
+  --f-display: "VT323", "Courier New", monospace;
+  --f-body: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bruise); color: var(--phosphor); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+a { color: var(--phosphor); text-decoration-color: var(--band); text-underline-offset: 3px; }
+a:hover { color: var(--fringe-g); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--band); outline-offset: 3px; }
+code { font-family: var(--f-mono); font-size: .88em; background: #120a1a; padding: 1px 5px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 10; background: var(--phosphor); color: var(--bruise); padding: 6px 10px; }
+
+.scanlines { position: relative; isolation: isolate; }
+.scanlines::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+.chroma { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; color: var(--phosphor); text-shadow: -2px 0 var(--fringe-r), 2px 0 var(--fringe-g), 0 0 12px rgba(243,233,255,.35); }
+.ghost { position: relative; display: inline-block; }
+.ghost::before { content: attr(data-text); position: absolute; left: 3px; top: -0.55em; opacity: .5; filter: blur(.4px); }
+
+/* nav */
+nav.top { position: sticky; top: 0; z-index: 5; background: rgba(29,16,41,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 10px; }
+.brand { font-family: var(--f-display); font-size: 24px; text-transform: uppercase; text-decoration: none; letter-spacing: .04em; }
+.brand span { color: var(--band); }
+nav.top ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 13px; }
+nav.top ul a { text-decoration: none; color: var(--muted); }
+nav.top ul a:hover { color: var(--phosphor); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; background: var(--violet); }
+.hero canvas { display: block; width: 100%; height: clamp(360px, 58vw, 600px); }
+.hero-copy { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; padding-block: 1.25rem 1.75rem; }
+.hero-copy .wrap { width: 100%; }
+.hero .tag { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; opacity: .85; }
+.hero h1 { margin: 0; font-size: clamp(32px, 6.6vw, 80px); line-height: .9; text-wrap: balance; }
+.hero .sub { margin: 0; font-size: clamp(24px, 4.2vw, 46px); line-height: .95; text-align: center; }
+.hero .sub span { display: block; }
+
+/* intro */
+.intro { padding-block: 56px 24px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.intro p.lead { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.35; max-width: 32ch; }
+.intro p { margin: 0; color: var(--muted); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.btn { display: inline-block; font-family: var(--f-display); font-size: 22px; text-transform: uppercase; letter-spacing: .06em; padding: 6px 16px 4px; color: var(--bruise); background: var(--phosphor); text-decoration: none; box-shadow: -3px 0 0 var(--fringe-r), 3px 0 0 var(--fringe-g); transition: transform .08s steps(2); }
+.btn:hover { transform: translateX(2px); color: var(--bruise); }
+.btn.ghost-btn { background: transparent; color: var(--phosphor); border: 1px solid var(--phosphor); box-shadow: none; }
+
+/* bands as dividers */
+.bands { height: 22px; background: linear-gradient(to bottom, var(--band) 0 40%, var(--signal) 40% 85%, #120a1a 85%); position: relative; }
+.bands::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); }
+
+section.channel { padding-block: 64px; }
+.ch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 32px; }
+.ch-num { font-family: var(--f-mono); font-size: 12px; color: var(--band); letter-spacing: .12em; }
+.ch-head h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 5vw, 56px); line-height: 1; text-transform: uppercase; }
+.ch-head p { margin: 0; color: var(--muted); max-width: 60ch; flex: 1 1 320px; }
+h3.sub-h { font-family: var(--f-display); font-weight: 400; font-size: 32px; text-transform: uppercase; margin: 48px 0 16px; line-height: 1; }
+.prose { max-width: 68ch; }
+.prose p { margin: 0 0 1em; }
+
+/* incidents */
+.incidents { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.inc { border: 1px solid var(--line); background: var(--bruise-2); padding: 16px; display: grid; gap: 6px; align-content: start; }
+.inc .yr { font-family: var(--f-display); font-size: 40px; line-height: 1; color: var(--fringe-r); }
+.inc b { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.inc p { margin: 0; font-size: 15px; color: var(--muted); }
+.ref { font-family: var(--f-mono); font-size: 11px; color: var(--band); text-decoration: none; vertical-align: super; }
+
+/* principles */
+.principles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); counter-reset: p; }
+.pr { padding: 22px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.pr .n { font-family: var(--f-mono); font-size: 12px; color: var(--band); letter-spacing: .1em; }
+.pr h4 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1; text-transform: uppercase; }
+.pr p { margin: 0; font-size: 15px; color: var(--muted); }
+.test { margin-top: 40px; background: var(--violet); padding: 28px; display: grid; gap: 10px; }
+.test strong { font-family: var(--f-display); font-weight: 400; font-size: clamp(28px, 4vw, 44px); line-height: 1; text-transform: uppercase; }
+.test p { margin: 0; max-width: 62ch; }
+
+/* catalog */
+.legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 28px; font-size: 15px; color: var(--muted); }
+.badge { font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.b-local { color: var(--fringe-g); } .b-cloud { color: var(--amber); } .b-pending { color: var(--muted); }
+.group-h { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 36px 0 12px; display: flex; gap: 10px; align-items: center; }
+.group-h::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.tool { display: grid; gap: 10px; padding: 18px; background: var(--bruise-2); border: 1px solid var(--line); align-content: start; }
+.tool-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.tool-name { font-family: var(--f-display); font-size: 30px; line-height: 1; text-transform: uppercase; text-decoration: none; overflow-wrap: anywhere; }
+.tool p { margin: 0; font-size: 15px; color: var(--muted); }
+.run { font-family: var(--f-mono); font-size: 13px; background: #120a1a; padding: 8px 12px; border-left: 3px solid var(--band); overflow-x: auto; white-space: nowrap; }
+.run .p { color: var(--band); user-select: none; }
+.note { font-size: 13px; color: var(--amber); }
+.warn { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--fringe-r); color: var(--phosphor); font-size: 15px; }
+
+/* roadmap */
+.roadmap { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.roadmap li { border-top: 3px solid var(--band); padding-top: 12px; display: grid; gap: 4px; }
+.roadmap b { font-family: var(--f-mono); font-size: 12px; color: var(--band); letter-spacing: .1em; }
+.roadmap span { font-size: 15px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-block: 40px 56px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+footer ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 900px) {
+  .intro { grid-template-columns: minmax(0,1fr); }
+  .incidents, .roadmap { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .principles { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .tools { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .incidents, .roadmap, .principles { grid-template-columns: minmax(0,1fr); }
+  nav.top ul { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#">support your <span>localhost</span></a>
+    <ul>
+      <li><a href="#manifesto">Manifesto</a></li>
+      <li><a href="#catalog">Catalog</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="https://github.com/saulofilho/support-your-localhost">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero scanlines">
+  <canvas id="crt" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <div class="wrap"><div class="tag">CH 127.0.0.1 · NO SIGNAL FROM THE CLOUD</div></div>
+    <div class="wrap"><h1 class="chroma ghost" data-text="Service will be restored soon">Service will be restored soon</h1></div>
+    <div class="wrap"><p class="sub chroma"><span>Or run it</span><span>on localhost</span></p></div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap intro">
+    <div>
+      <p class="lead">Security tools you can use in the cloud, and also run 100% on your own machine.</p>
+      <div class="cta">
+        <a class="btn" href="#catalog">Browse the tools</a>
+        <a class="btn ghost-btn" href="#manifesto">Read the manifesto</a>
+      </div>
+    </div>
+    <p>Deploy them, host them, use the online demo. But when the target is sensitive, the client is under NDA, or the network is off, the same tool runs on <code>localhost</code>, with no account, no API you didn't choose, and nothing leaving your machine.</p>
+  </div>
+
+  <div class="bands" aria-hidden="true"></div>
+
+  <section class="channel" id="manifesto">
+    <div class="wrap">
+      <div class="ch-head"><span class="ch-num">CH 01</span><h2>The also-local manifesto</h2><p>Not anti-cloud. Pro-choice.</p></div>
+
+      <div class="prose">
+        <p>The cloud is a good place for demos, teams and shared dashboards. It is a bad place to be <em>forced</em> to send targets, scopes, findings, test credentials and client source code, which are the most sensitive material a security professional handles.</p>
+        <p>The problem isn't hosting. The problem is tools that <em>only</em> work hosted.</p>
+      </div>
+
+      <div class="incidents">
+        <div class="inc"><span class="yr">2023</span><b>Samsung</b><p>Engineers pasted semiconductor source code and meeting notes into ChatGPT. The company banned generative AI on corporate devices.<a class="ref" href="#ref9">[9]</a></p></div>
+        <div class="inc"><span class="yr">2024</span><b>Snowflake</b><p>Stolen credentials reached data from about 165 organizations on one cloud service, without breaching the provider.<a class="ref" href="#ref10">[10]</a></p></div>
+        <div class="inc"><span class="yr">2020</span><b>SolarWinds</b><p>An automatic update shipped a backdoor into governments and companies.<a class="ref" href="#ref11">[11]</a></p></div>
+        <div class="inc"><span class="yr">2024</span><b>CrowdStrike</b><p>An automatic content update took down about 8.5 million Windows machines in one day.<a class="ref" href="#ref12">[12]</a></p></div>
+      </div>
+
+      <h3 class="sub-h">Where the idea comes from</h3>
+      <div class="prose">
+        <p>Stallman called it <em>Service as a Software Substitute</em>: when your computing runs on someone else's server, they control your data.<a class="ref" href="#ref2">[2]</a> Kleppmann and colleagues proposed <em>local-first</em> as the alternative: software that prioritizes your disk and keeps working if the service goes down or disappears.<a class="ref" href="#ref1">[1]</a> OWASP now ranks sensitive information disclosure among the top risks for LLM applications.<a class="ref" href="#ref8">[8]</a></p>
+        <p><strong>support your localhost</strong> applies that to security tooling, without dogma: a tool can live in the cloud, as long as it <strong>also</strong> runs entirely on your machine. Local is never the second-class version.</p>
+      </div>
+
+      <h3 class="sub-h">Principles</h3>
+      <div class="principles">
+        <div class="pr"><span class="n">01</span><h4>The local path is first-class</h4><p>Everything the hosted version does, the local version does too, with no account. If the vendor disappears tomorrow, the tool keeps working. <a class="ref" href="#ref1">[1]</a><a class="ref" href="#ref2">[2]</a></p></div>
+        <div class="pr"><span class="n">02</span><h4>Offline after setup</h4><p>Once installed, it works without internet. Every network call is declared and can be turned off, except traffic to the targets you chose to test.</p></div>
+        <div class="pr"><span class="n">03</span><h4>Your data stays on your disk</h4><p>Open formats (Markdown, JSON, SARIF, SQLite), readable without the tool. Data minimization is the law; collecting nothing is the simplest way to comply. <a class="ref" href="#ref5">[5]</a><a class="ref" href="#ref6">[6]</a></p></div>
+        <div class="pr"><span class="n">04</span><h4>Secure, and private, by default</h4><p>Zero telemetry, opt-in and documented if it exists at all. Fail-safe defaults, and no reconfiguration needed to be safe. <a class="ref" href="#ref3">[3]</a><a class="ref" href="#ref4">[4]</a></p></div>
+        <div class="pr"><span class="n">05</span><h4>One command to start</h4><p><code>pip install</code>, <code>gem install</code>, <code>docker compose up</code> or <code>make run</code>. No "create an account first."</p></div>
+        <div class="pr"><span class="n">06</span><h4>Bind to 127.0.0.1</h4><p>No network is trusted by default, including yours. Exposing the tool is an explicit choice. <a class="ref" href="#ref7">[7]</a></p></div>
+        <div class="pr"><span class="n">07</span><h4>AI is optional, and local when possible</h4><p>Accepts a local model (Ollama, LM Studio, any OpenAI-compatible endpoint) and has a mode that needs no model at all. <a class="ref" href="#ref8">[8]</a><a class="ref" href="#ref9">[9]</a></p></div>
+        <div class="pr"><span class="n">08</span><h4>Updating is an act</h4><p>Rules, CVE feeds and models arrive through a command you run, verifiable and reversible. Never as a side effect. <a class="ref" href="#ref11">[11]</a><a class="ref" href="#ref12">[12]</a></p></div>
+        <div class="pr"><span class="n">09</span><h4>Scope is a contract</h4><p>Offensive tools act only on authorized targets. The scope guard is deterministic code outside the model, blocks before any I/O and logs every action. <a class="ref" href="#ref3">[3]</a></p></div>
+      </div>
+
+      <div class="test scanlines">
+        <strong>The test</strong>
+        <p>Unplug the network and run the tool. If it does its job, it supports your localhost. Traffic to the targets you chose to test is the only thing allowed out.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="bands" aria-hidden="true"></div>
+
+  <section class="channel" id="catalog">
+    <div class="wrap">
+      <div class="ch-head"><span class="ch-num">CH 02</span><h2>Catalog</h2><p>Every tool here has a hosted page or demo and a local path. Badges come from the <a href="https://github.com/saulofilho/support-your-localhost/blob/main/CHECKLIST.md">checklist</a>.</p></div>
+      <div class="legend">
+        <span><span class="badge b-local">🟢 Fully local</span> every feature runs offline</span>
+        <span><span class="badge b-cloud">🟡 Cloud dependency</span> a feature needs an external API</span>
+        <span><span class="badge b-pending">⚪ Not verified</span> checklist pending</span>
+      </div>
+
+      <div class="group-h">Planning and generation · deterministic, no LLM</div>
+      <div class="tools">
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/security-pentest-planner/">security-pentest-planner</a><span class="badge b-pending">⚪ Not verified</span></div><p>Builds pentest action plans from OpenAPI specs, code or design docs: attack vectors, payloads, remediations, and RFCs for structural fixes.</p><div class="run"><span class="p">$ </span>gem install security-pentest-planner</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/security-pentest-planner-python/">security-pentest-planner · py</a><span class="badge b-pending">⚪ Not verified</span></div><p>Python port: authorized scope, engagement, contract risks, deterministic plan, remediations and selective RFCs. CLI, library and MCP plugin.</p><div class="run"><span class="p">$ </span>pip install security-pentest-planner</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/agent-eval-planner/">agent-eval-planner</a><span class="badge b-pending">⚪ Not verified</span></div><p>Reads an agent's contract (system prompt, tools, out-of-scope rules) and builds a deterministic eval pack: attack prompts, pass/fail criteria, a JSONL suite and remediations.</p><div class="run"><span class="p">$ </span>gem install agent-eval-planner</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/agent-eval-planner-python/">agent-eval-planner · py</a><span class="badge b-pending">⚪ Not verified</span></div><p>Python port of agent-eval-planner, with the same output. Also runs in GitHub Actions.</p><div class="run"><span class="p">$ </span>pip install agent-eval-planner</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/routes_api_spec_generator/">routes_api_spec_generator</a><span class="badge b-pending">⚪ Not verified</span></div><p>Reads <code>routes.rb</code> and controllers from a Rails API and generates rswag request specs, with no OpenAPI input needed.</p><div class="run"><span class="p">$ </span>bundle exec rake routes_api_spec:generate</div></article>
+      </div>
+
+      <div class="group-h">Analysis and detection</div>
+      <div class="tools">
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://secscan.ai.studio/">SecScan</a><span class="badge b-pending">⚪ Not verified</span></div><p>AppSec suite: SAST, secret matrix, data flow and a quality gate, with SARIF output. Runs as a local server on Node 22.</p><div class="run"><span class="p">$ </span>npm install &amp;&amp; npm run dev</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://webauditpro.ai.studio/">WebAudit Pro</a><span class="badge b-cloud">🟡 Cloud dependency</span></div><p>Website audit covering security, SEO, performance, accessibility and privacy, with reports and visual regression diffs.</p><span class="note">AI reports use Gemini.</span><div class="run"><span class="p">$ </span>npm install &amp;&amp; npm run dev</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/exposure-canary/">exposure-canary</a><span class="badge b-pending">⚪ Not verified</span></div><p>Creates canary tokens (URL, DNS, email) on assets you own, imports collector hits and reports when and by whom each one was touched.</p><div class="run"><span class="p">$ </span>exposure-canary report</div></article>
+      </div>
+
+      <div class="group-h">Offensive · authorized use only</div>
+      <div class="tools">
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/scopehound/">scopehound</a><span class="badge b-pending">⚪ Not verified</span></div><p>Human-in-the-loop AI pentest agent. Scope, permissions and limits are enforced by a layer separate from the model, and every action is logged.</p></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/pentest-harness/">pentest-harness</a><span class="badge b-cloud">🟡 Cloud dependency</span></div><p>LangGraph orchestration for authorized AppSec work, with a scope guard, a human approval gate and dry-run on by default.</p><span class="note"><code>run</code> needs a cloud LLM; <code>check-scope</code> is offline.</span><div class="run"><span class="p">$ </span>pentest-harness check-scope</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/hackbot/">hackbot</a><span class="badge b-cloud">🟡 Cloud dependency</span></div><p>ReAct agent that picks security tools against an authorized target, with a scope guard, a kill switch and dry-run by default.</p><span class="note"><code>run</code> needs an LLM; <code>demo</code> is offline.</span><div class="run"><span class="p">$ </span>hackbot demo --dry-run</div></article>
+        <article class="tool"><div class="tool-top"><a class="tool-name" href="https://saulofilho.github.io/caipora/">Caipora</a><span class="badge b-pending">⚪ Not verified</span></div><p>Brazil-focused red teaming for LLMs and agents: Portuguese-language attacks, detection of Brazilian personal data, an agent honeypot and MCP server audits.</p></article>
+      </div>
+      <p class="warn">Use the offensive tools only against systems you own or have written authorization to test.</p>
+    </div>
+  </section>
+
+  <div class="bands" aria-hidden="true"></div>
+
+  <section class="channel" id="roadmap">
+    <div class="wrap">
+      <div class="ch-head"><span class="ch-num">CH 03</span><h2>Roadmap</h2><p>Have a tool that also runs locally? Check it against the checklist and open a pull request.</p></div>
+      <ol class="roadmap">
+        <li><b>NEXT</b><span>Run the checklist on every tool and assign badges.</span></li>
+        <li><b>THEN</b><span>Local LLM support (Ollama, OpenAI-compatible) for the 🟡 tools.</span></li>
+        <li><b>LATER</b><span>A single launcher: <code>syl list</code>, <code>syl up &lt;tool&gt;</code>.</span></li>
+        <li><b>OPEN</b><span>Submissions for third-party tools.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="channel" id="references" style="padding-top:0">
+    <div class="wrap">
+      <h3 class="sub-h" style="margin-top:0">References</h3>
+      <ol class="prose" style="font-size:14px;color:var(--muted);padding-left:1.4em;display:grid;gap:6px">
+        <li id="ref1">Kleppmann, Wiggins, van Hardenberg, McGranaghan. <a href="https://doi.org/10.1145/3359591.3359737">Local-first software: you own your data, in spite of the cloud</a>. Onward! 2019.</li>
+        <li id="ref2">Stallman. <a href="https://www.gnu.org/philosophy/who-does-that-server-really-serve.html">Who does that server really serve?</a> GNU Project, 2010.</li>
+        <li id="ref3">Saltzer, Schroeder. <a href="https://doi.org/10.1109/PROC.1975.9939">The protection of information in computer systems</a>. Proc. IEEE, 1975.</li>
+        <li id="ref4">CISA et al. <a href="https://www.cisa.gov/resources-tools/resources/secure-by-design-and-default">Secure by Design</a>. 2023.</li>
+        <li id="ref5">Brazil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">LGPD, Law 13,709/2018</a>, arts. 6 and 46.</li>
+        <li id="ref6">EU. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">GDPR</a>, art. 25.</li>
+        <li id="ref7">NIST. <a href="https://doi.org/10.6028/NIST.SP.800-207">SP 800-207: Zero Trust Architecture</a>. 2020.</li>
+        <li id="ref8">OWASP. <a href="https://genai.owasp.org/llm-top-10/">Top 10 for LLM Applications 2025</a>, LLM02.</li>
+        <li id="ref9">Bloomberg. <a href="https://www.bloomberg.com/news/articles/2023-05-02/samsung-bans-chatgpt-and-other-generative-ai-use-by-staff-after-leak">Samsung bans staff's AI use after spotting ChatGPT data leak</a>. 2023.</li>
+        <li id="ref10">Mandiant. <a href="https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion">UNC5537 targets Snowflake customer instances</a>. 2024.</li>
+        <li id="ref11">CISA. <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a">AA20-352A (SolarWinds)</a>. 2020.</li>
+        <li id="ref12">CrowdStrike. <a href="https://www.crowdstrike.com/falcon-content-update-remediation-and-guidance-hub/">Falcon content update remediation hub</a>. 2024.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>support your localhost · No signal from the cloud. All systems local.</span>
+    <ul>
+      <li><a href="https://github.com/saulofilho/support-your-localhost">GitHub</a></li>
+      <li><a href="https://github.com/saulofilho/support-your-localhost/blob/main/CHECKLIST.md">Checklist</a></li>
+      <li><a href="design/moodboard.html">Moodboard</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const C = { violet:[122,60,240], magenta:[176,78,230], band:[47,174,106], signal:[47,111,232], bruise:[29,16,41] };
+  const crt = document.getElementById('crt');
+  const ctx = crt.getContext('2d');
+  let t = 0;
+  function fit() { const r = crt.getBoundingClientRect(); crt.width = Math.max(1, Math.round(r.width / 4)); crt.height = Math.max(1, Math.round(r.height / 4)); }
+  function draw() {
+    const w = crt.width, h = crt.height;
+    const img = ctx.createImageData(w, h); const d = img.data;
+    const bandY = ((t * 0.35) % (h * 1.6)) - h * 0.3;
+    for (let y = 0; y < h; y++) {
+      const shift = Math.sin(y * 0.07 + t * 0.05) * 2 + (Math.random() < 0.02 ? Math.random() * 18 - 9 : 0);
+      let base = C.violet; const dy = y - bandY;
+      if (dy > 0 && dy < h * 0.07) base = C.band;
+      else if (dy >= h * 0.07 && dy < h * 0.16) base = C.signal;
+      else if (dy >= h * 0.16 && dy < h * 0.2) base = C.bruise;
+      const mix = (Math.sin(y * 0.013 + t * 0.01) + 1) / 2 * 0.35;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4; const n = (Math.random() - 0.5) * 38;
+        const m = base === C.violet ? mix + ((x + shift) / w) * 0.2 : 0;
+        d[i] = base[0] * (1 - m) + C.magenta[0] * m + n;
+        d[i+1] = base[1] * (1 - m) + C.magenta[1] * m + n * 0.6;
+        d[i+2] = base[2] * (1 - m) + C.magenta[2] * m + n;
+        d[i+3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  addEventListener('resize', () => { fit(); draw(); });
+  fit(); draw();
+  if (!reduce) {
+    let last = 0, visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(crt);
+    (function loop(now) {
+      if (visible && now - last > 66) { t++; draw(); last = now; }
+      requestAnimationFrame(loop);
+    })(0);
+  }
+})();
+</script>
+</body>
+</html>
